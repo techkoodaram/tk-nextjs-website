@@ -1,4 +1,4 @@
-import Header from "@/components/Header";
+import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 
 export default function BlogLayout({
@@ -8,7 +8,7 @@ export default function BlogLayout({
 }) {
     return (
         <div className="min-h-screen bg-background flex flex-col">
-            <Header />
+            <SiteHeader />
             <main className="flex-grow">
                 {children}
             </main>
