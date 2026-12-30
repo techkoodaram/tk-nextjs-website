@@ -2,6 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { PortableText, type PortableTextComponents } from '@portabletext/react';
+import { MDXRemote } from 'next-mdx-remote/rsc';
+import remarkGfm from 'remark-gfm';
 import { getPostBySlug, getAllPosts, urlFor } from '@/lib/blog';
 import BlogShare from '@/components/BlogShare';
 
@@ -107,22 +109,23 @@ export default async function BlogPost({ params }: PageProps) {
             }),
           }}
         />
-        <div className="mb-8">
-          <Link href="/blog" className="text-primary hover:underline mb-4 inline-block">
+        <div className="mb-6">
+          <Link href="/blog" className="text-xs sm:text-sm text-primary hover:underline mb-3 inline-flex items-center gap-1 font-medium">
             &larr; Back to Blog
           </Link>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">{post.title}</h1>
-          <div className="text-gray-500 mb-8 border-b pb-4">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-3 tracking-tight leading-snug text-foreground">{post.title}</h1>
+          <div className="text-xs sm:text-sm text-muted-foreground mb-6 border-b pb-3">
             {new Date(post.date).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
+              timeZone: 'UTC',
             })} by {post.authorUrl ? (
               <a
                 href={post.authorUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:underline"
+                className="text-primary hover:underline font-medium"
               >
                 {post.author}
               </a>
@@ -161,8 +164,19 @@ export default async function BlogPost({ params }: PageProps) {
           </div>
         ) : null}
 
-        <div className="prose dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-primary prose-a:text-primary prose-img:rounded-lg">
-          <PortableText value={post.body} components={portableTextComponents} />
+        <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-primary prose-headings:tracking-tight prose-h1:text-xl sm:prose-h1:text-2xl prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-p:leading-relaxed prose-a:text-primary prose-img:rounded-lg">
+          {post.body && Array.isArray(post.body) ? (
+            <PortableText value={post.body} components={portableTextComponents} />
+          ) : post.content ? (
+            <MDXRemote
+              source={post.content}
+              options={{
+                mdxOptions: {
+                  remarkPlugins: [remarkGfm],
+                },
+              }}
+            />
+          ) : null}
           <div className="my-10 border-t pt-8">
             <BlogShare title={post.title} slug={post.slug} />
           </div>
