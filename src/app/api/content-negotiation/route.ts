@@ -29,7 +29,8 @@ export async function GET(request: NextRequest) {
         try {
           const post = await getPostBySlug(slug);
           if (post) {
-            const markdown = formatMarkdownPost(post.title, toPlainText(post.body));
+            const bodyText = post.content || (post.body ? toPlainText(post.body) : '');
+            const markdown = formatMarkdownPost(post.title, bodyText);
             return new Response(markdown, { headers });
           }
         } catch (e) {

@@ -1,5 +1,6 @@
 import { client } from '@/sanity/lib/client';
 import { urlFor } from '@/sanity/lib/image';
+import { isSanityConfigured } from '@/sanity/env';
 import type { PortableTextBlock } from 'next-sanity';
 
 export interface EventContactPerson {
@@ -56,36 +57,54 @@ const eventFields = `
 `;
 
 export async function getAllEvents(): Promise<EventItem[]> {
-  return client.fetch(
-    `*[_type == "event"] | order(eventDate desc) { ${eventFields} }`,
-    {},
-    { next: { revalidate: 60 } }
-  );
+  if (!isSanityConfigured) return [];
+  try {
+    return await client.fetch(
+      `*[_type == "event"] | order(eventDate desc) { ${eventFields} }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+  } catch (error) {
+    console.warn('Could not fetch events from Sanity:', error);
+    return [];
+  }
 }
 
 export async function getEventBySlug(slug: string): Promise<EventItem | null> {
-  return client.fetch(
-    `*[_type == "event" && slug.current == $slug][0] {
-      ${eventFields},
-      description,
-      contactPerson,
-      useNativeForm,
-      externalFormUrl,
-      "formTemplate": formTemplate->,
-      customFields,
-      "gallery": gallery[]{ "url": asset->url, alt }
-    }`,
-    { slug },
-    { next: { revalidate: 60 } }
-  );
+  if (!isSanityConfigured) return null;
+  try {
+    return await client.fetch(
+      `*[_type == "event" && slug.current == $slug][0] {
+        ${eventFields},
+        description,
+        contactPerson,
+        useNativeForm,
+        externalFormUrl,
+        "formTemplate": formTemplate->,
+        customFields,
+        "gallery": gallery[]{ "url": asset->url, alt }
+      }`,
+      { slug },
+      { next: { revalidate: 60 } }
+    );
+  } catch (error) {
+    console.warn(`Could not fetch event ${slug} from Sanity:`, error);
+    return null;
+  }
 }
 
 export async function getActiveAnnouncementEvent(): Promise<EventItem | null> {
-  return client.fetch(
-    `*[_type == "event" && isUpcoming == true && eventDate >= now()] | order(eventDate asc) [0] { ${eventFields} }`,
-    {},
-    { next: { revalidate: 60 } }
-  );
+  if (!isSanityConfigured) return null;
+  try {
+    return await client.fetch(
+      `*[_type == "event" && isUpcoming == true && eventDate >= now()] | order(eventDate asc) [0] { ${eventFields} }`,
+      {},
+      { next: { revalidate: 60 } }
+    );
+  } catch (error) {
+    console.warn('Could not fetch announcement from Sanity:', error);
+    return null;
+  }
 }
 
 export { urlFor };

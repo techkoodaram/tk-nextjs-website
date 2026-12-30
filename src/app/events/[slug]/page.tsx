@@ -150,22 +150,22 @@ export default async function EventPage({ params }: PageProps) {
 
           <div className={`container mx-auto px-4 ${event.bannerImage ? 'relative -mt-20 md:-mt-28' : 'pt-32'}`}>
             <div className={`max-w-3xl ${event.bannerImage ? 'text-white' : ''}`}>
-              <h1 className="text-3xl md:text-5xl font-bold mb-4">{event.title}</h1>
-              <div className="flex flex-wrap items-center gap-4 mb-6 text-sm md:text-base">
-                <span className="flex items-center gap-2">
-                  <Calendar size={18} />
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 tracking-tight">{event.title}</h1>
+              <div className="flex flex-wrap items-center gap-3 mb-5 text-xs sm:text-sm">
+                <span className="flex items-center gap-1.5">
+                  <Calendar size={15} />
                   {eventDateLabel} · {eventTimeLabel}
                 </span>
-                <span className="flex items-center gap-2">
-                  <MapPin size={18} />
+                <span className="flex items-center gap-1.5">
+                  <MapPin size={15} />
                   {event.venue}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {event.mapLink && (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" size="sm" className="text-xs">
                     <a href={event.mapLink} target="_blank" rel="noopener noreferrer">
-                      <MapPin className="h-4 w-4" />
+                      <MapPin className="h-3.5 w-3.5 mr-1" />
                       View on Map
                     </a>
                   </Button>
@@ -177,27 +177,27 @@ export default async function EventPage({ params }: PageProps) {
         </div>
 
         {/* Body */}
-        <div className="container mx-auto px-4 py-12 max-w-3xl">
-          <div className="prose dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-primary prose-a:text-primary prose-img:rounded-lg">
+        <div className="container mx-auto px-4 py-10 max-w-3xl">
+          <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-primary prose-headings:tracking-tight prose-h1:text-xl sm:prose-h1:text-2xl prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-p:leading-relaxed prose-a:text-primary prose-img:rounded-lg">
             <PortableText value={event.description} components={portableTextComponents} />
           </div>
 
           {event.contactPerson?.name && (
-            <div className="mt-10 p-6 rounded-lg border border-border/50 bg-secondary/40">
-              <h3 className="text-lg font-semibold mb-2">Contact</h3>
-              <p className="text-foreground font-medium">
+            <div className="mt-8 p-5 rounded-lg border border-border/50 bg-secondary/40">
+              <h3 className="text-base font-semibold mb-1.5">Contact</h3>
+              <p className="text-xs sm:text-sm text-foreground font-medium">
                 {event.contactPerson.name}
                 {event.contactPerson.role ? ` · ${event.contactPerson.role}` : ''}
               </p>
               {event.contactPerson.phoneOrEmail && (
-                <p className="text-muted-foreground">{event.contactPerson.phoneOrEmail}</p>
+                <p className="text-xs text-muted-foreground">{event.contactPerson.phoneOrEmail}</p>
               )}
             </div>
           )}
 
           {event.gallery && event.gallery.length > 0 && (
-            <div className="mt-12 border-t pt-10">
-              <h2 className="text-2xl font-bold mb-6">Event Gallery</h2>
+            <div className="mt-10 border-t pt-8">
+              <h2 className="text-xl sm:text-2xl font-bold mb-4 tracking-tight">Event Gallery</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4">
                 {event.gallery.map((photo, index) => (
                   <a
@@ -221,8 +221,8 @@ export default async function EventPage({ params }: PageProps) {
           )}
 
           {/* Registration */}
-          <div className="mt-12 border-t pt-10" id="register">
-            <h2 className="text-2xl font-bold mb-6">Registration</h2>
+          <div className="mt-10 border-t pt-8" id="register">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 tracking-tight">Registration</h2>
 
             {event.useNativeForm ? (
               <div className="mt-6 max-w-2xl mx-auto">
@@ -238,7 +238,7 @@ export default async function EventPage({ params }: PageProps) {
               </div>
             ) : event.externalFormUrl ? (
               <div className="mt-6">
-                <Button asChild variant="hero" size="xl" className="w-full md:w-auto">
+                <Button asChild variant="hero" size="default" className="w-full md:w-auto text-sm font-semibold">
                   <a href={event.externalFormUrl} target="_blank" rel="noopener noreferrer">
                     {event.ctaText || 'Register Now'}
                   </a>
@@ -246,7 +246,7 @@ export default async function EventPage({ params }: PageProps) {
               </div>
             ) : event.registrationLink ? (
               <div className="mt-6">
-                <Button asChild variant="hero" size="xl" className="w-full md:w-auto">
+                <Button asChild variant="hero" size="default" className="w-full md:w-auto text-sm font-semibold">
                   <a href={event.registrationLink} target="_blank" rel="noopener noreferrer">
                     {event.ctaText || 'Register Now'}
                   </a>
