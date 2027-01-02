@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+import { validateImageSize } from '../lib/imageLimit'
+
 export const eventType = defineType({
   name: 'event',
   title: 'Event',
@@ -74,6 +76,7 @@ export const eventType = defineType({
         {
           type: 'image',
           options: { hotspot: true },
+          validation: (rule) => rule.custom(validateImageSize),
           fields: [{ name: 'alt', type: 'string', title: 'Alt text' }],
         },
       ],
@@ -95,9 +98,9 @@ export const eventType = defineType({
       description: 'Used as the hero image and the social share (OG) image. Ideal size 1200x630 for social sharing.',
       type: 'image',
       options: { hotspot: true },
-      validation: (rule) =>
+      validation: (rule) => [
+        rule.required().custom(validateImageSize),
         rule
-          .required()
           .custom(async (value, context) => {
             const assetRef = value?.asset?._ref
             if (!assetRef) return true
@@ -119,6 +122,7 @@ export const eventType = defineType({
             return true
           })
           .warning(),
+      ],
       fields: [{ name: 'alt', type: 'string', title: 'Alt text' }],
     }),
     defineField({
@@ -130,6 +134,7 @@ export const eventType = defineType({
         {
           type: 'image',
           options: { hotspot: true },
+          validation: (rule) => rule.custom(validateImageSize),
           fields: [{ name: 'alt', type: 'string', title: 'Alt text' }],
         },
       ],

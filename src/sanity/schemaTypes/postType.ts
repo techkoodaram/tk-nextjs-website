@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+import { validateImageSize } from '../lib/imageLimit'
+
 export const postType = defineType({
   name: 'post',
   title: 'Blog Post',
@@ -44,7 +46,7 @@ export const postType = defineType({
       title: 'Cover Image',
       type: 'image',
       options: { hotspot: true },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom(validateImageSize),
     }),
     defineField({
       name: 'body',
@@ -62,6 +64,7 @@ export const postType = defineType({
         {
           type: 'image',
           options: { hotspot: true },
+          validation: (rule) => rule.custom(validateImageSize),
           fields: [{ name: 'alt', type: 'string', title: 'Alt text' }],
         },
         {

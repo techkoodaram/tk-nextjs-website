@@ -1,5 +1,7 @@
 // One-off migration: content/blog/*.mdx -> Sanity `post` documents.
-// Usage: node scripts/migrate-blog-to-sanity.mjs
+// Usage: node scripts/migrate-blog-to-sanity.mjs [--dry-run] [--force]
+//   --dry-run  convert and report only; uploads and writes nothing
+//   --force    also replace posts that were edited in Sanity since they were created
 import fs from 'fs';
 import path from 'path';
 import { createClient } from '@sanity/client';
@@ -30,26 +32,31 @@ const client = createClient({
 const postsDir = path.join(process.cwd(), 'content/blog');
 const publicDir = path.join(process.cwd(), 'public');
 const assetCache = new Map();
+const dryRun = process.argv.includes('--dry-run');
+const force = process.argv.includes('--force');
 
 function loadEnvLocal() {
   const envPath = path.join(process.cwd(), '.env.local');
   if (!fs.existsSync(envPath)) return;
   for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
     const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match && !process.env[match[1]]) process.env[match[1]] = match[2];
+    if (match && !process.env[match[1]]) process.env[match[1]] = match[2].trim().replace(/^(['"])(.*)\1$/, '$2');
   }
 }
 
+let keyCounter = 0;
 function key() {
-  return Math.random().toString(36).slice(2, 10);
+  return `k${(keyCounter++).toString(36).padStart(5, '0')}`;
 }
 
 async function uploadImage(webPath) {
+  if (!webPath) return null;
   if (assetCache.has(webPath)) return assetCache.get(webPath);
   const filePath = path.join(publicDir, webPath);
-  if (!fs.existsSync(filePath)) {
-    console.warn(`  ! image not found on disk, skipping: ${webPath}`);
-    return null;
+  if (!fs.existsSync(filePath)) throw new Error(`Image not found on disk: ${webPath}`);
+  if (dryRun) {
+    assetCache.set(webPath, `dry-run:${webPath}`);
+    return assetCache.get(webPath);
   }
   const asset = await client.assets.upload('image', fs.createReadStream(filePath), {
     filename: path.basename(filePath),
@@ -58,115 +65,121 @@ async function uploadImage(webPath) {
   return asset._id;
 }
 
-function marksFromInline(node, activeMarks = []) {
-  // Returns an array of spans (leaf-level text with marks applied)
+// Returns leaf-level spans; link definitions are collected into markDefs.
+function toSpans(node, marks, markDefs) {
+  const children = (extra) => node.children.flatMap((c) => toSpans(c, [...marks, ...extra], markDefs));
+  const span = (text, extra = []) => [{ _type: 'span', _key: key(), text, marks: [...marks, ...extra] }];
   switch (node.type) {
     case 'text':
-      return [{ _type: 'span', _key: key(), text: node.value, marks: activeMarks }];
+      // Markdown soft line breaks are spaces; Portable Text would render them as <br>.
+      return span(node.value.replace(/\s*\n\s*/g, ' '));
+    case 'break':
+      return span('\n');
     case 'strong':
-      return node.children.flatMap((c) => marksFromInline(c, [...activeMarks, 'strong']));
+      return children(['strong']);
     case 'emphasis':
-      return node.children.flatMap((c) => marksFromInline(c, [...activeMarks, 'em']));
+      return children(['em']);
+    case 'delete':
+      return children(['strike-through']);
     case 'inlineCode':
-      return [{ _type: 'span', _key: key(), text: node.value, marks: [...activeMarks, 'code'] }];
+      return span(node.value, ['code']);
     case 'link': {
       const markKey = key();
-      return {
-        spans: node.children.flatMap((c) => marksFromInline(c, [...activeMarks, markKey])),
-        markDef: { _type: 'link', _key: markKey, href: node.url },
-      };
+      markDefs.push({ _type: 'link', _key: markKey, href: node.url });
+      return children([markKey]);
     }
     default:
-      if (node.children) return node.children.flatMap((c) => marksFromInline(c, activeMarks));
-      return [];
+      throw new Error(`Unsupported inline Markdown: ${node.type}`);
   }
 }
 
-function buildTextBlock(children, style) {
-  const spans = [];
+function buildTextBlock(nodes, style, extra = {}) {
   const markDefs = [];
-  for (const child of children) {
-    const result = marksFromInline(child);
-    if (Array.isArray(result)) {
-      spans.push(...result);
-    } else {
-      spans.push(...result.spans);
-      markDefs.push(result.markDef);
-    }
+  const children = nodes.flatMap((n) => toSpans(n, [], markDefs));
+  if (children.length) {
+    children[0].text = children[0].text.trimStart();
+    children[children.length - 1].text = children[children.length - 1].text.trimEnd();
   }
-  return { _type: 'block', _key: key(), style, markDefs, children: spans };
+  return { _type: 'block', _key: key(), style, markDefs, children, ...extra };
 }
 
-async function mdastNodeToBlocks(node) {
+// Images can share a paragraph with text or other images, so split around them.
+async function paragraphToBlocks(node, style = 'normal', extra = {}) {
+  const blocks = [];
+  let run = [];
+  const flush = () => {
+    if (mdastToString({ type: 'paragraph', children: run }).trim()) blocks.push(buildTextBlock(run, style, extra));
+    run = [];
+  };
+  for (const child of node.children) {
+    if (child.type === 'image') {
+      flush();
+      const assetId = await uploadImage(child.url);
+      blocks.push({ _type: 'image', _key: key(), alt: child.alt || '', asset: { _type: 'reference', _ref: assetId } });
+    } else {
+      run.push(child);
+    }
+  }
+  flush();
+  return blocks;
+}
+
+async function nodeToBlocks(node, level = 1) {
   switch (node.type) {
-    case 'heading': {
-      const style = node.depth <= 2 ? 'h2' : node.depth === 3 ? 'h3' : 'normal';
-      return [buildTextBlock(node.children, style)];
-    }
-    case 'paragraph': {
-      // A paragraph consisting solely of one image becomes an image block.
-      if (node.children.length === 1 && node.children[0].type === 'image') {
-        const img = node.children[0];
-        const assetId = await uploadImage(img.url);
-        if (!assetId) return [];
-        return [{ _type: 'image', _key: key(), alt: img.alt || '', asset: { _type: 'reference', _ref: assetId } }];
-      }
-      return [buildTextBlock(node.children, 'normal')];
-    }
+    case 'heading':
+      return paragraphToBlocks(node, node.depth <= 2 ? 'h2' : 'h3');
+    case 'paragraph':
+      return paragraphToBlocks(node);
     case 'blockquote': {
       const blocks = [];
-      for (const child of node.children) {
-        blocks.push(...(await mdastNodeToBlocks(child)));
-      }
-      return blocks.map((b) => (b._type === 'block' ? { ...b, style: 'blockquote' } : b));
+      for (const child of node.children) blocks.push(...(await nodeToBlocks(child)));
+      return blocks.map((b) => (b._type === 'block' && !b.listItem ? { ...b, style: 'blockquote' } : b));
     }
     case 'list': {
       const blocks = [];
+      const extra = { listItem: node.ordered ? 'number' : 'bullet', level };
       for (const item of node.children) {
-        const para = item.children.find((c) => c.type === 'paragraph') || { children: [] };
-        const block = buildTextBlock(para.children, 'normal');
-        block.listItem = node.ordered ? 'number' : 'bullet';
-        block.level = 1;
-        blocks.push(block);
+        for (const child of item.children) {
+          if (child.type === 'paragraph') blocks.push(...(await paragraphToBlocks(child, 'normal', extra)));
+          else blocks.push(...(await nodeToBlocks(child, level + 1)));
+        }
       }
       return blocks;
     }
     case 'code':
       return [{ _type: 'codeBlock', _key: key(), language: node.lang || '', code: node.value }];
     case 'thematicBreak':
-      return [];
-    default: {
-      const text = mdastToString(node);
-      return text ? [buildTextBlock([{ type: 'text', value: text }], 'normal')] : [];
-    }
+      return []; // no divider type in the schema
+    default:
+      throw new Error(`Unsupported Markdown block: ${node.type}`);
   }
 }
 
-async function convertMarkdownToBlocks(markdown) {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(markdown);
-  const blocks = [];
-  for (const node of tree.children) {
-    blocks.push(...(await mdastNodeToBlocks(node)));
-  }
-  return blocks;
+// "2026-02-9" -> "2026-02-09"
+function normalizeDate(value) {
+  const iso = value instanceof Date ? value.toISOString().slice(0, 10) : String(value);
+  const [y, m, d] = iso.split('-');
+  return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
-async function migrateFile(filename) {
+async function buildPost(filename) {
   const slug = filename.replace(/\.mdx$/, '');
-  const fullPath = path.join(postsDir, filename);
-  const { data, content } = matter(fs.readFileSync(fullPath, 'utf8'));
-
-  console.log(`Migrating ${slug}...`);
+  const { data, content } = matter(fs.readFileSync(path.join(postsDir, filename), 'utf8'));
+  keyCounter = 0;
 
   const coverAssetId = await uploadImage(data.coverImage);
-  const body = await convertMarkdownToBlocks(content);
+  if (!coverAssetId) console.warn(`  ! ${slug}: no cover image`);
+  const body = [];
+  for (const node of unified().use(remarkParse).use(remarkGfm).parse(content).children) {
+    body.push(...(await nodeToBlocks(node)));
+  }
 
-  const doc = {
+  return {
     _id: `post-${slug}`,
     _type: 'post',
     title: data.title,
     slug: { _type: 'slug', current: slug },
-    date: data.date,
+    date: normalizeDate(data.date),
     description: data.description,
     author: data.author,
     authorUrl: data.authorUrl,
@@ -175,17 +188,31 @@ async function migrateFile(filename) {
       : undefined,
     body,
   };
-
-  await client.createOrReplace(doc);
-  console.log(`  done (${body.length} blocks)`);
 }
 
 async function main() {
+  const existing = await client.fetch(
+    '*[_type == "post"]{_id, _createdAt, _updatedAt, "slug": slug.current}',
+    {},
+    { perspective: 'raw' }
+  );
   const files = fs.readdirSync(postsDir).filter((f) => f.endsWith('.mdx'));
+  let written = 0;
   for (const file of files) {
-    await migrateFile(file);
+    const slug = file.replace(/\.mdx$/, '');
+    const matches = existing.filter((p) => p.slug === slug || p._id.endsWith(`post-${slug}`));
+    const edited = matches.some((p) => p._id !== `post-${slug}` || p._createdAt !== p._updatedAt);
+    if (edited && !force) {
+      console.log(`skip    ${slug} (already edited in Sanity; use --force to replace)`);
+      continue;
+    }
+    const doc = await buildPost(file);
+    const images = doc.body.filter((b) => b._type === 'image').length;
+    if (!dryRun) await client.createOrReplace(doc);
+    written += 1;
+    console.log(`${matches.length ? 'replace' : 'create '} ${slug} (${doc.body.length} blocks, ${images} images)`);
   }
-  console.log(`\nMigrated ${files.length} posts.`);
+  console.log(`\n${dryRun ? 'Dry run: would write' : 'Wrote'} ${written} of ${files.length} posts, ${assetCache.size} images.`);
 }
 
 main().catch((err) => {

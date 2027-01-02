@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { toPlainText } from '@portabletext/react';
 import { getPostBySlug } from '@/lib/blog';
-import { formatMarkdownPost, htmlToMarkdown } from '@/lib/markdown';
+import { formatMarkdownPost, htmlToMarkdown, portableTextToMarkdown } from '@/lib/markdown';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -29,7 +28,7 @@ export async function GET(request: NextRequest) {
         try {
           const post = await getPostBySlug(slug);
           if (post) {
-            const bodyText = post.content || (post.body ? toPlainText(post.body) : '');
+            const bodyText = post.content || (post.body ? portableTextToMarkdown(post.body) : '');
             const markdown = formatMarkdownPost(post.title, bodyText);
             return new Response(markdown, { headers });
           }
