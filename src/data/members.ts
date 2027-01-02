@@ -39,7 +39,7 @@ export const communityMembers: CommunityMember[] = [
     name: 'Vijay KP',
     displayName: 'Vijay KP',
     role: 'Founder',
-    image: '/images/members/vijay-kp.jpeg',
+    image: '/images/members/vijay-kp.webp',
     imageAlt: 'Vijay KP - Founder',
     objectPosition: 'center 20%',
     linkedinUrl: 'https://www.linkedin.com/in/vijay0805/',

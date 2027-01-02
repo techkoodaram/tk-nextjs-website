@@ -33,7 +33,7 @@ export const communitySpeakers: SpeakerProfile[] = [
   {
     id: 'sankara-velu',
     name: 'Sankara Velu',
-    image: '/images/our-speakers/sankara-velu.jpg',
+    image: '/images/our-speakers/sankara-velu.webp',
     hasVerifiedPhoto: true,
     objectPosition: 'center 20%',
     linkedinUrl: 'https://www.linkedin.com/in/sankaravelu/',
@@ -47,7 +47,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #1 photo (public/images/meet-one/sankar-explains-about-llm.jpeg)',
+      'Official TechKoodaram Meet-up #1 photo (public/images/meet-one/sankar-explains-about-llm.webp)',
   },
   {
     id: 'nithya-gomathi-g',
@@ -85,7 +85,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #1 photo (public/images/meet-one/mahendran-explains-about-react.jpeg)',
+      'Official TechKoodaram Meet-up #1 photo (Sanity Media: mahendran-explains-about-react.webp)',
   },
 
   // March Special – Women in Tech Webinar Series (March 2026)
@@ -105,7 +105,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram speaker graphic (public/images/women-in-tech/sowmya-lr.jpeg)',
+      'Official TechKoodaram speaker graphic (Sanity Media: sowmya-lr.jpeg)',
   },
   {
     id: 'reshma-subash',
@@ -123,7 +123,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram speaker graphic (public/images/women-in-tech/reshma-subash.jpeg)',
+      'Official TechKoodaram speaker graphic (Sanity Media: reshma-subash.jpeg)',
   },
   {
     id: 'avanthika-sampath-kumar',
@@ -142,14 +142,14 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram speaker graphic (public/images/women-in-tech/avanthika-sampath-kumar.jpeg)',
+      'Official TechKoodaram speaker graphic (Sanity Media: avanthika-sampath-kumar.jpeg)',
   },
 
   // Meet-up #3 (March 28, 2026)
   {
     id: 'mathumathi-v',
     name: 'Mathumathi V',
-    image: '/images/members/mathumathi-v.jpeg',
+    image: '/images/members/mathumathi-v.webp',
     hasVerifiedPhoto: true,
     objectPosition: 'center 20%',
     linkedinUrl: 'https://www.linkedin.com/in/mathumathi-v/',
@@ -163,7 +163,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram member portrait (public/images/members/mathumathi-v.jpeg)',
+      'Official TechKoodaram member portrait (public/images/members/mathumathi-v.webp)',
   },
   {
     id: 'karunya-gunavathy-k',
@@ -182,7 +182,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram speaker graphic (public/images/women-in-tech/karunya-gunavathy.jpeg)',
+      'Official TechKoodaram speaker graphic (Sanity Media: karunya-gunavathy.jpeg)',
   },
   {
     id: 'pooja-mani',
@@ -201,7 +201,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram speaker graphic (public/images/women-in-tech/pooja-mani.jpeg)',
+      'Official TechKoodaram speaker graphic (Sanity Media: pooja-mani.jpeg)',
   },
 
   // April Special – Labour Laws Session (April 15, 2026)
@@ -244,7 +244,7 @@ export const communitySpeakers: SpeakerProfile[] = [
   {
     id: 'vijay-kp',
     name: 'Vijay K P',
-    image: '/images/members/vijay-kp.jpeg',
+    image: '/images/members/vijay-kp.webp',
     hasVerifiedPhoto: true,
     objectPosition: 'center 20%',
     linkedinUrl: 'https://www.linkedin.com/in/vijay0805/',
@@ -258,7 +258,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram member portrait (public/images/members/vijay-kp.jpeg)',
+      'Official TechKoodaram member portrait (public/images/members/vijay-kp.webp)',
   },
 
   // Meet-up #6 (June 28, 2026)
@@ -317,7 +317,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #7 photo (public/images/speakers/meet7-s2.jpg)',
+      'Official TechKoodaram Meet-up #7 photo (Sanity Media: meet7-s2.webp)',
   },
   {
     id: 'malaiarasu-g-raj',
@@ -357,7 +357,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #9 photo (public/images/speakers/meet9-s1.jpg)',
+      'Official TechKoodaram Meet-up #9 photo (Sanity Media: meet9-s1.webp)',
   },
   {
     id: 'abishek-raj-pr',
@@ -376,7 +376,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #9 photo (public/images/speakers/meet9-s2.jpg)',
+      'Official TechKoodaram Meet-up #9 photo (Sanity Media: meet9-s2.webp)',
   },
   {
     id: 'vennila-g',
@@ -395,7 +395,7 @@ export const communitySpeakers: SpeakerProfile[] = [
       },
     ],
     imageSource:
-      'Official TechKoodaram Meet-up #9 photo (public/images/speakers/meet9-s3.jpg)',
+      'Official TechKoodaram Meet-up #9 photo (Sanity Media: meet9-s3.webp)',
   },
 ];
 

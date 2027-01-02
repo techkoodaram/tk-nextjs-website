@@ -21,6 +21,8 @@ const nextConfig = {
     ],
   },
   async headers() {
+    // Dev script filenames never change, so long-term caching would leave the browser on stale code.
+    if (process.env.NODE_ENV !== 'production') return [];
     return [
       {
         source: '/:all*(svg|jpg|jpeg|png|webp|ico|css|js)',
