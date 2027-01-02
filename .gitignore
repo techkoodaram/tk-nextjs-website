@@ -34,3 +34,6 @@ build/
 .env.production.local
 .vercel
 .next
+
+# TypeScript incremental build info
+*.tsbuildinfo

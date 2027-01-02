@@ -89,7 +89,7 @@ export const venuePartners: Partner[] = [
     name: 'AAA College of Engineering and Technology',
     shortLabel: 'AAA College, Sivakasi',
     category: 'venue',
-    logo: '/images/partners/aaa-college.png',
+    logo: '/images/partners/aaa-college.webp',
     alt: 'AAA College of Engineering and Technology official logo',
     website: 'https://aaaenggcoll.ac.in/',
     linkedin: 'https://www.linkedin.com/school/aaa-college-of-engineering-and-technology/',

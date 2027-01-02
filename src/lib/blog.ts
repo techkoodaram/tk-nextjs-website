@@ -109,7 +109,8 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     postMap.set(post.slug, post);
   }
   for (const post of sanityPosts) {
-    if (post.slug && !postMap.has(post.slug)) {
+    // Sanity is the source of truth; local MDX is only a fallback.
+    if (post.slug) {
       postMap.set(post.slug, post);
     }
   }
@@ -120,24 +121,20 @@ export async function getAllPosts(): Promise<BlogPost[]> {
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-  const localPost = getLocalMdxPostBySlug(slug);
-  if (localPost) {
-    return localPost;
-  }
-
   if (isSanityConfigured) {
     try {
-      return await client.fetch(
+      const post = await client.fetch<BlogPost | null>(
         `*[_type == "post" && slug.current == $slug][0] { ${postFields}, body }`,
         { slug },
         { next: { revalidate: 60 } }
       );
+      if (post) return post;
     } catch (error) {
-      return null;
+      console.error(`Error fetching blog post ${slug} from Sanity:`, error);
     }
   }
 
-  return null;
+  return getLocalMdxPostBySlug(slug);
 }
 
 export { urlFor };
