@@ -1,16 +1,6 @@
 import Image from 'next/image';
-import { Building2, Globe, GraduationCap, Handshake, Linkedin, Users } from 'lucide-react';
-import {
-  getPartnerSections,
-  type Partner,
-  type PartnerCategoryId,
-} from '@/data/partners';
-
-const categoryIcons: Record<PartnerCategoryId, typeof Users> = {
-  community: Users,
-  college: GraduationCap,
-  corporate: Building2,
-};
+import { Globe, Handshake, Linkedin } from 'lucide-react';
+import { getVenuePartners, type Partner } from '@/data/partners';
 
 function PartnerCard({ partner }: { partner: Partner }) {
   const primaryHref = partner.website || partner.linkedin;
@@ -60,9 +50,9 @@ function PartnerCard({ partner }: { partner: Partner }) {
               {partner.name}
             </a>
           ) : (
-            <h4 className="text-xs sm:text-sm font-bold text-foreground leading-snug line-clamp-2">
+            <h3 className="text-xs sm:text-sm font-bold text-foreground leading-snug line-clamp-2">
               {partner.name}
-            </h4>
+            </h3>
           )}
 
           {partner.shortLabel ? (
@@ -107,69 +97,35 @@ function PartnerCard({ partner }: { partner: Partner }) {
 }
 
 export function PartnersSection() {
-  const sections = getPartnerSections();
+  const venuePartners = getVenuePartners();
 
   return (
     <section
-      aria-labelledby="our-partners-heading"
+      aria-labelledby="venue-partners-heading"
       className="mt-16 sm:mt-20 pt-12 sm:pt-16 border-t border-border/60"
     >
       {/* Section Header */}
       <header className="mb-10 sm:mb-12 text-center max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent mb-2.5">
           <Handshake size={13} />
-          <span>Ecosystem Collaborations</span>
+          <span>Venue Collaborations</span>
         </div>
         <h2
-          id="our-partners-heading"
+          id="venue-partners-heading"
           className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground"
         >
-          Our Partners
+          Venue Partners
         </h2>
         <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-xl mx-auto leading-relaxed">
-          The communities, educational institutions, and technology organizations partnering with techKoodaram to nurture learning and innovation across South Tamil Nadu.
+          The colleges, incubation centers, and organizations hosting techKoodaram meetups, workshops, and collaborative build sessions across South Tamil Nadu.
         </p>
       </header>
 
-      {/* Distinct Partner Categories rendered dynamically */}
-      <div className="space-y-12 sm:space-y-14">
-        {sections.map((section) => {
-          if (section.items.length === 0) return null;
-          const CategoryIcon = categoryIcons[section.id];
-
-          return (
-            <div key={section.id} className="space-y-5">
-              {/* Category Header */}
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-border/50">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-accent border border-border/60">
-                      <CategoryIcon size={15} />
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                      {section.title}
-                    </h3>
-                  </div>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-2xl">
-                    {section.description}
-                  </p>
-                </div>
-
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground border border-border/50 self-start sm:self-auto shrink-0">
-                  {section.items.length}{' '}
-                  {section.items.length === 1 ? 'Partner' : 'Partners'}
-                </span>
-              </div>
-
-              {/* Responsive 4-column desktop logo grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-                {section.items.map((partner) => (
-                  <PartnerCard key={partner.id} partner={partner} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      {/* Single Responsive 4-Column Desktop Grid for Venue Partners */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+        {venuePartners.map((partner) => (
+          <PartnerCard key={partner.id} partner={partner} />
+        ))}
       </div>
     </section>
   );
